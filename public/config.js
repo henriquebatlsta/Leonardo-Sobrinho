@@ -59,6 +59,10 @@ window.LS_CONFIG = {
   intervaloMinutos: 30,          // de quanto em quanto tempo aparecem os horários
   diasParaFrente: 450,           // até quantos dias à frente dá para agendar (~15 meses: sempre passa de dezembro do ano que vem)
   antecedenciaMinimaHoras: 2,    // não deixa marcar "daqui a 10 minutos"
+  // Quantas clientes o Léo atende por dia. Quando o dia chega nesse número, ele
+  // fecha no site (mesmo que ainda sobre horário). O Léo ainda consegue encaixar
+  // alguém pelo painel ("+ Agendar para cliente"), se quiser.
+  maxClientesPorDia: 2,
   pausas: [{ inicio: "12:00", fim: "13:00" }], // almoço etc.
 
   // Catálogo. "duracao" (minutos) é uma ESTIMATIVA usada para calcular
