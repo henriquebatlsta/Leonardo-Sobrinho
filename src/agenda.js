@@ -60,6 +60,7 @@ export function motivoIndisponivel({ data, hora, duracao, ocupados, bloqueios, a
   if (exp.ultimoHorario && ini > paraMin(exp.ultimoHorario)) return "Esse horário está fora do expediente.";
   if (data === agora.data && ini < agora.minutos + C.antecedenciaMinimaHoras * 60) return "Esse horário já passou ou está muito em cima.";
   if ((C.pausas || []).some((p) => ini >= paraMin(p.inicio) && ini < paraMin(p.fim))) return "Esse horário cai na pausa do salão.";
+  if (C.maxClientesPorDia && ocupados.length >= C.maxClientesPorDia) return "A agenda desse dia já está cheia. Escolha outro dia.";
   return motivoConflito({ hora, duracao, ocupados, bloqueios });
 }
 

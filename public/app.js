@@ -80,6 +80,8 @@
   const chaveDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const sobrepoe = (a1, a2, b1, b2) => a1 < b2 && b1 < a2;
   const diaBloqueado = (d) => (estado.bloqueios[chaveDia(d)] || []).some((b) => !b.hora_inicio);
+  // Mesma regra de src/agenda.js: dia com o máximo de clientes fecha no site.
+  const diaLotado = (d) => !!C.maxClientesPorDia && (estado.ocupados[chaveDia(d)] || []).length >= C.maxClientesPorDia;
 
   async function carregarDisponibilidade() {
     try {
@@ -102,7 +104,7 @@
 
   function horariosDoDia(d, k = estado.etapa) {
     const exp = expediente(d);
-    if (!exp || diaBloqueado(d)) return [];
+    if (!exp || diaBloqueado(d) || diaLotado(d)) return [];
     const ocupados = (estado.ocupados[chaveDia(d)] || []).map((o) => [paraMin(o.hora), paraMin(o.hora) + Math.max(o.duracao, C.intervaloMinutos)]);
     const bloqueios = (estado.bloqueios[chaveDia(d)] || []).map((b) => [paraMin(b.hora_inicio), paraMin(b.hora_fim)]);
     const dur = Math.max(duracaoEtapa(k), C.intervaloMinutos);
@@ -257,8 +259,8 @@
       const rot = i === 0 ? "hoje" : i === 1 ? "amanhã" : d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
       return `<button type="button" class="dia" role="option" data-dia="${d.toISOString()}"
         aria-selected="${mesmoDia(d, estado.dia)}" ${livre ? "" : "disabled"}
-        aria-label="${fmtDiaLongo(d)}${fechado ? ", fechado" : livre ? "" : ", sem horários"}">
-        <small>${sem}</small><b>${d.getDate()}</b><span>${fechado ? "fechado" : rot}</span></button>`;
+        aria-label="${fmtDiaLongo(d)}${fechado ? ", fechado" : diaLotado(d) ? ", agenda cheia" : livre ? "" : ", sem horários"}">
+        <small>${sem}</small><b>${d.getDate()}</b><span>${fechado ? "fechado" : diaLotado(d) ? "lotado" : rot}</span></button>`;
     }).join("");
   }
 
